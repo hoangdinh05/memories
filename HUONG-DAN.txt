@@ -1,0 +1,40 @@
+CHẠY: giải nén, mở index.html bằng Chrome hoặc Edge trên máy tính.
+
+ĐÃ DÙNG BẢN TRƯỚC
+Chép thư mục "anh" và file kyniem.js cũ sang đây là chạy được luôn.
+Muốn đổi màu bìa, nhạc nền hay sticker thì xem thêm các dòng mới trong kyniem.js của bản này.
+
+THÊM ẢNH
+1. Bỏ ảnh vào đúng thư mục: anh/ban-than, anh/gia-dinh, anh/ban-be, anh/thu-cung, anh/phong-canh.
+2. Mở kyniem.js bằng Notepad hoặc VS Code. Mỗi dòng trong "trang" là một trang giấy.
+3. Lưu lại rồi F5. Tên file phải đúng cả đuôi .jpg, .png.
+Ảnh iPhone đuôi .heic cần đổi sang .jpg trước. Nên để cạnh dài khoảng 1600 px cho mượt.
+Trang chưa có ảnh sẽ dùng tranh mẫu. Bấm vào tranh để xem cần bỏ file nào vào đâu.
+
+TRÊN ĐIỆN THOẠI
+Vuốt để lật trang. Hàng nút dưới cùng để lùi, tới và nhảy mục. Góc trên có nút tiếng và tự lật.
+Đang tự lật mà muốn dừng thì chạm vào màn hình.
+
+GIAO DIỆN TU TIÊN
+Hình mới nằm trong hinh/tien. Tranh mở mục: canh: "sonmon", "kiemdao", "linhthu" hoặc "vanhai".
+Tranh cũ vẫn dùng được: "pho", "trai", "meo", "nui". Màu bìa đổi ở mauBia trong kyniem.js.
+
+KIỂU TRANG
+một ảnh                        anh: "a.jpg"
+hai ảnh chồng góc              anh: ["a.jpg", "b.jpg"]
+cuộn phim, 3 đến 4 ảnh         anh: ["a.jpg", "b.jpg", "c.jpg"]
+ảnh tràn trang                 kieu: "tran"
+ảnh nhỏ kẹp trên giấy vở       kieu: "chu"
+chọn sticker                   dan: ["but", "thuong"]
+
+XEM
+Kéo mép giấy để lật bằng tay, hoặc bấm vào trang, hoặc phím mũi tên.
+Bấm dấu trang (hoặc phím 1 đến 5) để nhảy mục. Bấm ảnh để phóng to.
+Mở thẳng một mục: index.html#thu-cung
+
+QUAY VIDEO
+1. Bấm F11 để toàn màn hình cho nét.
+2. Bấm "Khung dọc 9:16" nếu đăng Reels, TikTok, story.
+3. Chọn mục muốn quay, bấm "Quay video", rồi chọn Chia sẻ thẻ này khi trình duyệt hỏi.
+4. Để yên tới khi sổ gấp lại. Video tự lưu vào thư mục Tải xuống. Bấm Esc nếu muốn hủy.
+Đừng chuyển sang thẻ khác trong lúc quay.

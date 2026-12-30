@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2226">
+<title>Sổ kỷ niệm</title>
+<link rel="stylesheet" href="font/font.css">
+<!-- chữ Charm giống trang Niar. Không có mạng thì sổ tự dùng Pattaya trong thư mục font -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Charm:wght@700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/so.css">
+<link rel="stylesheet" href="css/trang.css">
+<link rel="stylesheet" href="css/khuon.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="vongdau" d="M17 65a48 48 0 0 1 96 0"/></defs></svg>
+<main id="stage">
+  <div id="world">
+    <div id="desk"></div>
+    <div id="suong" aria-hidden="true"></div>
+    <div id="props" aria-hidden="true"></div>
+    <div id="persp">
+      <div id="book" role="group" aria-label="Sổ ảnh. Bấm, kéo hoặc dùng phím mũi tên để lật">
+        <div id="shadow"></div>
+        <div id="boardL" class="board left"></div>
+        <div id="boardR" class="board right"></div>
+        <div id="lipL" class="lip left"></div>
+        <div id="lipR" class="lip right"></div>
+        <div id="ribbon"></div>
+        <div id="edgeL" class="edge left"></div>
+        <div id="edgeR" class="edge right"></div>
+        <div id="footL" class="foot left"></div>
+        <div id="footR" class="foot right"></div>
+        <div id="tabs"></div>
+        <div id="slotL" class="slot"></div>
+        <div id="slotR" class="slot"></div>
+        <div id="castL" class="cast"></div>
+        <div id="castR" class="cast"></div>
+        <div id="coverSlot"></div>
+        <div id="turner"></div>
+      </div>
+    </div>
+  </div>
+  <div id="nang" aria-hidden="true"></div>
+  <div id="bong" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="la1" aria-hidden="true"></div>
+  <div id="la2" aria-hidden="true"></div>
+  <div id="vien" aria-hidden="true"></div>
+</main>
+<nav id="ui" aria-label="Điều khiển">
+  <div id="chips"></div>
+  <div id="phu">
+    <button id="cSound" type="button" aria-label="Tiếng"></button>
+    <button id="cPlay" type="button" aria-label="Tự lật"></button>
+  </div>
+  <div id="tools">
+    <button id="bPrev" type="button"><span>Trang trước</span></button>
+    <button id="bNext" type="button"><span>Mở sổ</span></button>
+    <i></i>
+    <button id="bFrame" type="button" aria-pressed="false"><span>Khung dọc 9:16</span></button>
+    <button id="bSound" type="button" aria-pressed="true"><span>Tiếng</span></button>
+    <i></i>
+    <select id="sPlay" aria-label="Phần muốn xem hoặc quay"></select>
+    <button id="bPlay" type="button"><span>Tự lật</span></button>
+    <button id="bRec" type="button"><span>Quay video</span></button>
+  </div>
+</nav>
+<div id="bao" role="status" hidden></div>
+<dialog id="zoom" aria-label="Ảnh phóng to"><div id="zCard"><img id="zImg" alt=""><p id="zText"></p></div><p id="zMau" hidden></p></dialog>
+<div id="measure" class="kho" aria-hidden="true"></div>
+<script src="kyniem.js"></script>
+<script src="icons.js"></script>
+<script src="js/trang.js"></script>
+<script src="js/canh.js"></script>
+<script src="js/so.js"></script>
+<script src="js/quay.js"></script>
+</body>
+</html>
