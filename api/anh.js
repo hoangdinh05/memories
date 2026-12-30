@@ -1,4 +1,4 @@
-// Ảnh trong kho riêng tư. GET để xem, POST để thêm một ảnh (kèm bản nhỏ dùng trên trang giấy).
+// GET để xem ảnh trong kho, POST để thêm một ảnh (kèm bản nhỏ dùng trên trang giấy).
 import { randomBytes } from "node:crypto";
 import { get, put } from "@vercel/blob";
 import { cong, loi, tra } from "../maychu/khoa.js";
@@ -8,7 +8,7 @@ export const GET = cong(async (request) => {
   if (!/^anh\/[a-z0-9-]{1,40}\/[a-f0-9]{20}(-nho)?\.jpg$/.test(p)) throw loi("Tên ảnh không hợp lệ.");
   const r = await get(p, { access: "private" });
   if (r?.statusCode !== 200) throw loi("Không thấy ảnh này.", 404);
-  return new Response(r.stream, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" } });
+  return new Response(r.stream, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable", "CDN-Cache-Control": "max-age=3600", "X-Content-Type-Options": "nosniff" } });
 });
 
 async function jpeg(f, toiDa) {

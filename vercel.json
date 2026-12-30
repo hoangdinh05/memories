@@ -1,5 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "redirects": [{ "source": "/vao.html", "destination": "/", "permanent": false }],
   "headers": [
     {
       "source": "/(.*)",

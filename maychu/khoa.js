@@ -1,4 +1,4 @@
-// Mật khẩu của sổ. Đặt biến MAT_KHAU trong phần Environment Variables trên Vercel, ít nhất 8 ký tự.
+// Ai cũng xem được sổ, chỉ thêm, sửa, xóa ảnh mới cần mật khẩu. Đặt biến MAT_KHAU trong phần Environment Variables trên Vercel, ít nhất 8 ký tự.
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 const TEN = "so_vao", HAN = 180 * 24 * 3600;                    // nhớ đăng nhập 180 ngày
@@ -21,14 +21,15 @@ export function daVao(request) {                                // đổi mật 
 }
 
 export const tra = (status, data) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
-// Bọc mỗi cổng: chưa nhập mật khẩu thì chặn, ghi dữ liệu thì phải từ chính trang này
+export const coKho = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+// Bọc mỗi cổng: ghi dữ liệu thì phải có mật khẩu và phải từ chính trang này
 export const cong = (lam, { ghi = false } = {}) => async (request) => {
-  if (!daVao(request)) return tra(401, { loi: "Bạn chưa nhập mật khẩu." });
   if (ghi) {
+    if (!daVao(request)) return tra(401, { loi: "Bạn chưa nhập mật khẩu." });
     let goc = ""; try { goc = new URL(request.headers.get("origin")).host; } catch { /* không có origin */ }
     if (goc !== (request.headers.get("host") || new URL(request.url).host)) return tra(403, { loi: "Yêu cầu không đến từ trang sổ." });
   }
-  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) return tra(503, { loi: "Chưa nối kho ảnh Vercel Blob với dự án này." });
+  if (!coKho()) return tra(503, { loi: "Chưa nối kho ảnh Vercel Blob với dự án này." });
   try { return await lam(request); }
   catch (e) { if (e.cho) return tra(e.ma, { loi: e.message }); console.error(e); return tra(500, { loi: "Kho ảnh đang gặp trục trặc, bạn thử lại nhé." }); }
 };

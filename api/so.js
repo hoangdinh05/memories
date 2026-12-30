@@ -1,7 +1,7 @@
 // Danh sách trang của sổ, nằm trong file so.json của kho. Dạng: { muc: { "ban-than": [trang, ...] }, daiDien: { p, r } | null }
 import { randomBytes } from "node:crypto";
 import { del, get, put } from "@vercel/blob";
-import { cong, loi, tra } from "../maychu/khoa.js";
+import { coKho, coMatKhau, cong, daVao, loi, tra } from "../maychu/khoa.js";
 
 const FILE = "so.json";
 async function doc() {
@@ -50,7 +50,9 @@ const VIEC = {
     if (cu) await xoaAnh([cu]); return { ok: true };
   },
 };
-export const GET = cong(async () => tra(200, (await doc()).so));
+const xem = (request, so) => tra(200, { ...so, vao: daVao(request), khoa: coMatKhau(), kho: coKho() });
+const coSo = cong(async (request) => xem(request, (await doc()).so));
+export const GET = (request) => (coKho() ? coSo(request) : xem(request, { muc: {}, daiDien: null }));      // chưa nối kho thì sổ vẫn mở với trang mẫu
 export const POST = cong(async (request) => {
   const b = await request.json().catch(() => ({})) || {};
   if (!Object.hasOwn(VIEC, b.viec)) throw loi("Không hiểu yêu cầu.");

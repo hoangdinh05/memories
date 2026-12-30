@@ -1,4 +1,5 @@
-// Khi sổ chạy trên mạng: lấy danh sách trang từ kho, nút + để thêm ảnh, sửa và xóa trang.
+// Khi sổ chạy trên mạng: ai cũng xem được sổ. Nút mũi tên lên để tải ảnh, lúc đó mới hỏi mật khẩu.
+// Nhập đúng rồi thì dưới ảnh phóng to có thêm nút sửa và xóa trang.
 // Mở bằng index.html trên máy thì file này đứng yên, sổ vẫn đọc kyniem.js như cũ.
 window.KHO = (() => {
   "use strict";
@@ -6,9 +7,9 @@ window.KHO = (() => {
   const xem = (p, nho) => "/api/anh?p=" + encodeURIComponent(nho ? p.replace(".jpg", "-nho.jpg") : p);
   let so = null, SO = null;
 
-  async function goi(url, o) {
+  async function goi(url, o, lai) {
     let r; try { r = await fetch(url, o); } catch { throw new Error("Không có mạng, bạn thử lại nhé."); }
-    if (r.status === 401) { location.replace("/vao.html" + location.hash); throw new Error("Bạn cần nhập lại mật khẩu."); }
+    if (r.status === 401 && !lai) { so.vao = false; if (await hoi()) return goi(url, o, true); throw new Error("Cần mật khẩu mới lưu được."); }
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.loi || "Chưa lưu được, bạn thử lại nhé."); return d;
   }
   const viec = (b) => goi("/api/so", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
@@ -18,7 +19,6 @@ window.KHO = (() => {
     SO = S; if (!/^https?:$/.test(location.protocol)) return;
     try {
       const r = await fetch("/api/so", { cache: "no-store" });
-      if (r.status === 401) { location.replace("/vao.html" + location.hash); return new Promise(() => {}); }
       if (!(r.headers.get("content-type") || "").includes("json")) return;      // chạy ở chỗ không có kho
       const d = await r.json(); if (!r.ok) { bao(d.loi); return; }
       so = d;
@@ -29,7 +29,7 @@ window.KHO = (() => {
       if (ds.length) m.trang = ds.map((t) => ({ ...t, anh: t.anh.map(mot) }));
       if (m.hoSo && so.daiDien) m.hoSo.anh = mot(so.daiDien);
     }
-    const b = document.createElement("button"); b.id = "them"; b.type = "button"; b.title = "Thêm ảnh"; b.setAttribute("aria-label", "Thêm ảnh"); b.onclick = () => mo(); document.body.append(b);
+    const b = document.createElement("button"); b.id = "them"; b.type = "button"; b.title = "Tải ảnh lên"; b.setAttribute("aria-label", "Tải ảnh lên"); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6.5 9.5 12 4l5.5 5.5M5 20h14"/></svg>'; b.onclick = async () => { if (await hoi()) mo(); }; document.body.append(b);
   }
   function bao(s) { const e = document.createElement("p"); e.setAttribute("role", "alert"); e.textContent = s; e.style.cssText = "position:fixed;z-index:40;left:50%;top:12px;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:10px 18px;border-radius:12px;background:#f8f7ec;color:#17343a;font-size:18px;box-shadow:0 4px 18px rgb(0 0 0/.4)"; document.body.append(e); setTimeout(() => e.remove(), 9000); }
 
@@ -73,6 +73,27 @@ window.KHO = (() => {
     const nho = await jpg(b, .8), ruc = rucMau(b); im.close?.();
     return { lon, nho, ruc, r: +(a.width / a.height).toFixed(4), ngay: await thang(f), hinh: URL.createObjectURL(nho) };
   }
+
+  // ---------------------------------------------------------------- hỏi mật khẩu, mỗi máy chỉ một lần
+  const khoa = document.createElement("dialog"); khoa.id = "khoa"; khoa.setAttribute("aria-labelledby", "kTen");
+  khoa.innerHTML = `<form class="the"><h2 id="kTen">Tải ảnh lên</h2><p id="kMoi"></p><input id="kMat" type="password" autocomplete="current-password" aria-label="Mật khẩu" required><p id="kBao" role="alert"></p><div><button type="button" id="kThoi">Thôi</button><button class="chinh" id="kVao">Tiếp tục</button></div></form>`;
+  document.body.append(khoa);
+  function hoi() {
+    if (so.vao && so.kho) return Promise.resolve(true);
+    const thieu = !so.khoa ? "Sổ chưa có mật khẩu. Vào Vercel, mục Environment Variables, thêm MAT_KHAU (ít nhất 8 ký tự) rồi Redeploy." : !so.kho ? "Chưa có kho ảnh. Vào Vercel, tab Storage, tạo kho Blob loại Private, nối với dự án rồi Redeploy." : "";
+    $("kMoi").textContent = thieu || "Nhập mật khẩu để thêm ảnh vào sổ"; $("kMat").hidden = $("kVao").hidden = !!thieu; $("kThoi").textContent = thieu ? "Đóng" : "Thôi"; $("kMat").value = $("kBao").textContent = "";
+    khoa.showModal(); if (!thieu) $("kMat").focus();
+    return new Promise((ok) => khoa.addEventListener("close", () => ok(!!so.vao && so.kho), { once: true }));
+  }
+  $("kThoi").addEventListener("click", () => khoa.close());
+  khoa.querySelector("form").addEventListener("submit", async (e) => {
+    e.preventDefault(); if ($("kVao").hidden || $("kVao").disabled) return; $("kVao").disabled = true; $("kBao").textContent = "";
+    try {
+      const r = await fetch("/api/vao", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ matKhau: $("kMat").value }) });
+      if (r.ok) { so.vao = true; khoa.close(); } else { $("kBao").textContent = (await r.json().catch(() => ({}))).loi || "Chưa mở được, bạn thử lại nhé."; $("kMat").select(); }
+    } catch { $("kBao").textContent = "Không có mạng, bạn thử lại nhé."; }
+    $("kVao").disabled = false;
+  });
 
   // ---------------------------------------------------------------- bảng thêm và sửa
   const bang = document.createElement("dialog"); bang.id = "bang"; bang.setAttribute("aria-labelledby", "bTen");
@@ -164,7 +185,7 @@ window.KHO = (() => {
 
   // ---------------------------------------------------------------- nút sửa, xóa dưới ảnh phóng to
   function phong(ph) {
-    const nut = $("zNut"), id = so && ph.closest("[data-trang]")?.dataset.trang; nut.hidden = true; nut.replaceChildren(); if (!id) return;
+    const nut = $("zNut"), id = so?.vao && ph.closest("[data-trang]")?.dataset.trang; nut.hidden = true; nut.replaceChildren(); if (!id) return;
     let muc, t; for (const [m, ds] of Object.entries(so.muc)) for (const x of ds) if (x.id === id) { muc = m; t = x; } if (!t) return;
     const nutMoi = (ten, cls, lam) => { const b = document.createElement("button"); b.type = "button"; b.textContent = ten; b.className = cls; b.onclick = (e) => { e.stopPropagation(); lam(b); }; nut.append(b); };
     nutMoi("Sửa trang này", "", () => { $("zoom").close(); mo(t, muc); });

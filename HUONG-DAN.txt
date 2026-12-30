@@ -5,8 +5,9 @@ Chép thư mục "anh" và file kyniem.js cũ sang đây là chạy được lu�
 Muốn đổi màu bìa hay sticker thì xem thêm các dòng mới trong kyniem.js của bản này.
 
 SỔ TRÊN MẠNG (VERCEL)
-Mở sổ, nhập mật khẩu, bấm dấu + để thêm ảnh từ điện thoại hoặc máy tính. Không cần sửa file nào.
-Bấm vào ảnh để phóng to, bên dưới có nút Sửa trang này và Xóa trang này. Xóa là mất hẳn, nên giữ ảnh gốc trong máy.
+Ai có địa chỉ web đều xem được sổ và ảnh trong đó. Chỉ thêm, sửa, xóa mới cần mật khẩu.
+Bấm nút mũi tên lên ở góc, nhập mật khẩu (mỗi máy một lần), rồi chọn ảnh. Không cần sửa file nào.
+Đã nhập mật khẩu thì bấm vào ảnh để phóng to, bên dưới có nút Sửa trang này và Xóa trang này. Xóa là mất hẳn, nên giữ ảnh gốc trong máy.
 Mục nào chưa có ảnh trong kho thì hiện trang mẫu trong kyniem.js.
 Cài lần đầu trên Vercel, dự án niar-memories:
 1. Vào tab Storage của dự án, tạo kho Blob, chọn Private, nối với dự án niar-memories.

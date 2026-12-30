@@ -224,7 +224,7 @@
   }
 
   // ---------------------------------------------------------------- tay và chuột
-  const zoom = $("zoom"); let g = null;
+  const zoom = $("zoom"); let g = null, moLuc = 0;
   stage.addEventListener("pointerdown", (e) => { if (e.button || zoom.open) return; g = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, target: e.target, vx: 0, lx: e.clientX, lt: e.timeStamp }; });
   stage.addEventListener("pointermove", (e) => {
     if (!g || g.id !== e.pointerId) return;
@@ -276,13 +276,15 @@
   function enlarge(ph) {                               // tấm ảnh bay lên khỏi trang giấy
     const im = ph.querySelector("img"), a = im.getBoundingClientRect(), mau = ph.dataset.thieu;
     $("zImg").src = im.src; if (im.dataset.to) { const to = new Image(); to.onload = () => { if (zoom.open && $("zCard").dataset.to === im.dataset.to) $("zImg").src = to.src; }; to.src = im.dataset.to; } $("zCard").dataset.to = im.dataset.to || ""; $("zImg").alt = im.alt; $("zText").textContent = ph.dataset.zoom || "";
-    $("zMau").hidden = mau == null; if (mau != null) $("zMau").textContent = window.KHO?.co ? "Đây là tranh mẫu. Bấm dấu + để dán ảnh của bạn vào mục này." : mau ? `Đây là tranh mẫu. Bỏ ảnh của bạn vào ${mau} để thay.` : "Đây là tranh mẫu. Ghi tên ảnh của bạn trong kyniem.js để thay.";
+    $("zMau").hidden = mau == null; if (mau != null) $("zMau").textContent = window.KHO?.co ? "Đây là tranh mẫu. Bấm nút mũi tên lên để tải ảnh của bạn vào mục này." : mau ? `Đây là tranh mẫu. Bỏ ảnh của bạn vào ${mau} để thay.` : "Đây là tranh mẫu. Ghi tên ảnh của bạn trong kyniem.js để thay.";
     window.KHO?.phong(ph);
-    zoom.showModal();
+    zoom.showModal(); moLuc = performance.now();
     const c = $("zCard"), b = $("zImg").getBoundingClientRect(), k = a.width / b.width;
     if (!calm) c.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${k}) rotate(-3deg)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.9,.25,1.05)" });
   }
-  zoom.addEventListener("click", () => zoom.close());
+  // chạm trên điện thoại còn gửi thêm một cú bấm ngay sau khi ảnh mở, bỏ qua để ảnh không tự đóng
+  zoom.addEventListener("click", (e) => { if (performance.now() - moLuc < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+  zoom.addEventListener("click", () => { if (performance.now() - moLuc >= 400) zoom.close(); });
   addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.key === "ArrowRight") next(); else if (e.key === "ArrowLeft") prev();
