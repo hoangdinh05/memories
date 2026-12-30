@@ -15,6 +15,7 @@
   document.title = SO.tenThe || SO.ten || "Memories";
   for (const [k, v] of [["--bia", SO.mauBia], ["--ruy", SO.mauRuyBang]]) if (v) root.style.setProperty(k, v);
 
+  document.fonts.load("20px Mynerve", "ăâ abc").catch(() => {}); document.fonts.load("20px Pattaya", "ăâ abc").catch(() => {});
   await window.KHO?.nap(SO);                           // chạy trên mạng thì lấy trang từ kho ảnh
   const { faces, muc } = await dungTrang(SO), canh = window.CANH;
   const last = (faces.length - 1) / 2;                 // số tờ đã lật khi tới trang cuối

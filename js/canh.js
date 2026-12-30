@@ -126,7 +126,7 @@ window.CANH = (() => {
   const mo = () => { if (on) try { audio(); } catch { /* bỏ qua */ } };      // iPhone chỉ cho mở tiếng ngay trong cú chạm đầu tiên
   addEventListener("pointerup", mo, { once: true });
 
-  const sanSang = () => Promise.race([Promise.all([...files.map((e) => e.decode().catch(() => {})), new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = "hinh/tien/ban/ngoc.webp"; })]), new Promise((r) => setTimeout(r, 4000))]);
+  const sanSang = () => Promise.race([Promise.all([...files.map((e) => e.decode().catch(() => {})), new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = "hinh/tien/ban/ngoc.webp"; })]), new Promise((r) => setTimeout(r, 2500))]);
   const taiTruoc = () => {                             // nạp sẵn tranh và sticker để lật trang không khựng
     const fs = new Set(); for (const f of window.SO_MAT || []) for (const e of f.querySelectorAll(".art, .lop, .dep")) { const m = /url\("?([^")]+)/.exec(e.style.backgroundImage); if (m) fs.add(m[1]); }
     const q = [...fs], keep = (window.SO_ANH = []); const go = () => { const s = q.shift(); if (!s) return; const i = new Image(); keep.push(i); i.onload = i.onerror = go; i.src = s; }; go(); if (!cham()) { go(); go(); }

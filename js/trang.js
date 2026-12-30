@@ -36,12 +36,14 @@ window.dungTrang = async (SO) => {
 
   // ---------------------------------------------------------------- ảnh
   const TRONG = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+  // bề ngang chia bề cao của tranh mẫu, biết trước để xếp trang ngay mà không phải đợi tranh tải xong. Tranh không có tên ở đây thì đợi tải
+  const TI_LE = {"ban-than-0": 1, "ban-than-1": 1, "gia-dinh-4": 1, "phong-canh-3": 1, "ban-be-1": 1.488, "ban-be-2": 1.5, "ban-be-3": 1.503, "ban-be-4": 1.459, "ban-be-5": 0.724, "ban-be-6": 0.781, "ban-than-2": 0.8, "tien/phong-canh-3": 0.8, "ban-than-3": 2.296, "gia-dinh-1": 1.286, "gia-dinh-2": 0.794, "gia-dinh-3": 1.549, "phong-canh-1": 0.726, "phong-canh-2": 1.429, "tien/gia-dinh-2": 1.429, "phong-canh-4": 1.461, "thu-cung-1": 1.226, "thu-cung-2": 1.333, "thu-cung-3": 0.75, "thu-cung-4": 0.812, "tien/ban-be-1": 1.261, "tien/ban-be-2": 1.261, "tien/ban-be-3": 1.261, "tien/ban-be-4": 1.324, "tien/ban-than-1": 1.324, "tien/ban-than-3": 1.324, "tien/ban-be-5": 0.723, "tien/phong-canh-1": 0.723, "tien/ban-be-6": 1.107, "tien/ban-than-0": 0.889, "tien/ban-than-2": 0.791, "tien/gia-dinh-1": 1.316, "tien/gia-dinh-3": 2.133, "tien/gia-dinh-4": 0.757, "tien/phong-canh-2": 1.374, "tien/phong-canh-4": 1.304, "tien/thu-cung-1": 1.266, "tien/thu-cung-2": 1.149, "tien/thu-cung-3": 0.929, "tien/thu-cung-4": 0.85};
   const load = (src, m, spare) => src?.ratio ? Promise.resolve({ ...src, thieu: null, cho: true }) : new Promise((ok) => {      // ảnh trong kho đã biết tỉ lệ nên không cần chờ tải
     const img = new Image(); let mau = !src;
     const done = () => ok({ src: img.src, ratio: img.naturalWidth / img.naturalHeight || 4 / 3, thieu: mau ? src || "" : null, keep: img });
-    const swap = () => { mau = true; img.onerror = done; const ds = MAU[m.canhMau].anh; img.src = mauUrl(spare || ds[m.dem++ % ds.length]); };
+    const swap = () => { mau = true; img.onerror = done; const ds = MAU[m.canhMau].anh, ten = spare || ds[m.dem++ % ds.length]; TI_LE[ten] ? ok({ src: mauUrl(ten), ratio: TI_LE[ten], thieu: src || "", cho: true }) : (img.src = mauUrl(ten)); };
     img.onload = done; img.onerror = swap;
-    src ? (img.src = src) : swap();
+    src && !window.KHO?.co ? (img.src = src) : swap();                   // trên mạng không có thư mục anh nên khỏi hỏi
   });
   function photo(im, cap) {
     const i = document.createElement("img");

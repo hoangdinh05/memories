@@ -4,6 +4,10 @@
   "redirects": [{ "source": "/vao.html", "destination": "/", "permanent": false }],
   "headers": [
     {
+      "source": "/(hinh|font)/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=2592000" }]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
