@@ -12,7 +12,7 @@
   const smooth = (t) => t * t * (3 - 2 * t), inout = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), out = (t) => 1 - Math.pow(1 - t, 3);
   const el = (cls) => { const e = document.createElement("div"); e.className = cls; return e; };
 
-  document.title = SO.ten || "Sổ kỷ niệm";
+  document.title = SO.tenThe || SO.ten || "Memories";
   for (const [k, v] of [["--bia", SO.mauBia], ["--ruy", SO.mauRuyBang]]) if (v) root.style.setProperty(k, v);
 
   await window.KHO?.nap(SO);                           // chạy trên mạng thì lấy trang từ kho ảnh
@@ -57,10 +57,10 @@
 
   // ---------------------------------------------------------------- dấu trang
   const share = 1 / Math.max(muc.length, 4);
-  function tab(m, left, tag = "div") {                 // tờ đã lật sang trái thì dấu trang nằm đối xứng
+  function tab(m, left, tag = "div") {                 // bên trái hay bên phải thì dấu trang vẫn giữ đúng chỗ của nó, đọc từ trái sang luôn theo thứ tự trong kyniem.js
     const t = document.createElement(tag), x = (m.no + .03) * share, w = share * .94;
     t.className = "tab"; t.dataset.tab = m.id;
-    t.style.cssText = `--c:${m.mau};width:calc(var(--w) * ${w.toFixed(4)});left:calc(var(--w) * ${(left ? 1 - x - w : x).toFixed(4)})`;
+    t.style.cssText = `--lua:${m.lua || m.mau};width:calc(var(--w) * ${w.toFixed(4)});left:calc(var(--w) * ${(left ? x - 1 : x).toFixed(4)})`;
     t.innerHTML = icon(m.icon);
     const s = document.createElement("span"); s.textContent = m.ten; if (m.ten.length > 9) s.style.setProperty("--co", Math.max(2.6, 34.5 / m.ten.length).toFixed(2)); t.append(s);
     return t;
@@ -71,7 +71,6 @@
     $("tabs").replaceChildren(...muc.filter((m) => m.leaf < l || m.leaf >= r).map((m) => {
       const left = m.leaf < l, t = tab(m, left, "button");
       t.type = "button"; t.setAttribute("aria-label", "Mở mục " + m.ten);
-      if (left) t.style.left = `calc(${t.style.left} - var(--w))`;
       if (m === now) t.classList.add("now");
       return t;
     }));
@@ -86,7 +85,7 @@
   const cPrev = nut("truoc", "Trang trước", () => prev()), cNext = nut("sau", "Trang sau", () => next());
   muc.forEach((m) => {
     const c = document.createElement("button"), s = document.createElement("span");
-    c.type = "button"; c.dataset.tab = m.id; c.style.setProperty("--c", m.mau); c.innerHTML = icon(m.icon); c.setAttribute("aria-label", "Mở mục " + m.ten);
+    c.type = "button"; c.dataset.tab = m.id; c.style.setProperty("--lua", m.lua || m.mau); c.innerHTML = icon(m.icon); c.setAttribute("aria-label", "Mở mục " + m.ten);
     s.textContent = m.ten; c.append(s); c.onclick = () => open(m); $("chips").append(c);
   });
   $("chips").prepend(cPrev); $("chips").append(cNext);
@@ -132,19 +131,19 @@
     if (a === 0) {                                     // bìa cứng, không cong; các tờ phía sau đi theo bìa
       const st = el("strip"), [f, fs] = mk("rigid", W), [k, bs] = mk("back rigid", W), board = el("board left");
       st.style.width = W + "px";
-      f.append(...own.map((m) => tab(m, false)), faces[0].cloneNode(true), fs); k.append(board, ...own.map((m) => tab(m, true)), faces[2 * b - 1].cloneNode(true), bs);
+      f.append(...own.map((m) => tab(m)), faces[0].cloneNode(true), fs); k.append(board, ...own.map((m) => tab(m)), faces[2 * b - 1].cloneNode(true), bs);
       st.append(f, k); turner.append(st);
       return [{ st, fs, bs }];
     }
     const w = W / count, list = [];
-    const paper = (face, left, x) => { const g = el("sheet"); g.style.left = x + "px"; g.append(...own.map((m) => tab(m, left)), face.cloneNode(true)); return g; };
+    const paper = (face, x) => { const g = el("sheet"); g.style.left = x + "px"; g.append(...own.map((m) => tab(m)), face.cloneNode(true)); return g; };
     let parent = turner;
     for (let i = 0; i < count; i++) {
       const st = el("strip"), over = i < count - 1 ? .7 : 0;   // chờm nhẹ để không hở khe
       const [f, fs] = mk("front", w + over), [k, bs] = mk("back", w + over);
       st.style.width = w + "px"; st.style.left = (i ? w : 0) + "px";
-      f.append(paper(faces[2 * a], false, -i * w), fs);
-      k.append(paper(faces[2 * b - 1], true, -(W - (i + 1) * w - over)), bs);
+      f.append(paper(faces[2 * a], -i * w), fs);
+      k.append(paper(faces[2 * b - 1], -(W - (i + 1) * w - over)), bs);
       st.append(f, k); parent.append(st); parent = st;
       list.push({ st, fs, bs });
     }

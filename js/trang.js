@@ -17,7 +17,7 @@ window.dungTrang = async (SO) => {
     nui: { anh: ["phong-canh-1", "phong-canh-2", "phong-canh-3", "phong-canh-4"], dan: ["hoasu", "nui", "bando", "thuyen"] },
   };
   const LOP = { sonmon: 5, kiemdao: 6, linhthu: 5, vanhai: 6, nui: 6, pho: 5, trai: 6, meo: 5 };     // số lớp giấy của mỗi tranh
-  const THEO_ICON = { nha: "sonmon", banbe: "kiemdao", chan: "linhthu", nui: "vanhai" };
+  const THEO_ICON = { nha: "sonmon", giadinh: "sonmon", banbe: "kiemdao", doihac: "kiemdao", duoitrang: "kiemdao", chan: "linhthu", holy: "linhthu", nui: "vanhai" };
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const el = (cls, text) => { const e = document.createElement("div"); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
