@@ -1,4 +1,4 @@
-// Cuốn sổ: đặt trên bàn, lật giấy (bấm hoặc kéo), dấu trang, tự lật.
+// Cuốn sổ: đặt trên bàn, lật giấy (bấm hoặc kéo), dấu trang.
 (async () => {
   "use strict";
   const SO = window.SO || {}, $ = (id) => document.getElementById(id), root = document.documentElement;
@@ -15,11 +15,12 @@
   document.title = SO.ten || "Sổ kỷ niệm";
   for (const [k, v] of [["--bia", SO.mauBia], ["--ruy", SO.mauRuyBang]]) if (v) root.style.setProperty(k, v);
 
+  await window.KHO?.nap(SO);                           // chạy trên mạng thì lấy trang từ kho ảnh
   const { faces, muc } = await dungTrang(SO), canh = window.CANH;
   const last = (faces.length - 1) / 2;                 // số tờ đã lật khi tới trang cuối
   const band = faces[0].querySelector(".band");
-  let W = 420, single = false, tall = false;
-  let n = 0, side = "R", busy = false, run = 0;        // n: số tờ đã lật (0 = sổ đóng); side: trang đang nhìn khi màn hình dọc
+  let W = 420, single = false;
+  let n = 0, side = "R", busy = false;                 // n: số tờ đã lật (0 = sổ đóng); side: trang đang nhìn khi màn hình dọc
 
   // ---------------------------------------------------------------- hiệu ứng khi mở trang
   const lively = SO.hieuUng !== false && !calm;
@@ -37,7 +38,6 @@
     for (const e of f.querySelectorAll(".ln")) end = Math.max(end, parseFloat(e.style.getPropertyValue("--t")) + 1.1);
     if (f.matches(".tranh")) end = 2.6;
     list.push(setTimeout(() => settle(f), end * 1000 + 200)); timers.set(f, list);
-    f.vaoXong = end;
   }
   function arrive() {
     if (!n) return;
@@ -46,7 +46,11 @@
     else enter(side === "L" ? L : R);
     theme();
   }
+  function napAnh(k = n) {                               // ảnh trong kho: chỉ tải ảnh gần trang đang xem và đầu mỗi mục
+    faces.forEach((f, i) => { if (Math.abs(i - 2 * k) < 8 || muc.some((m) => i >= m.start && i < m.start + 4)) f.querySelectorAll("img[data-cho]").forEach((e) => { e.src = e.dataset.cho; e.removeAttribute("data-cho"); }); });
+  }
   function theme() {
+    napAnh();
     const i = single && side === "L" ? 2 * n - 1 : 2 * n, f = n && faces[i], L = n && faces[2 * n - 1];
     const m = here(); canh.khongKhi(f && (f.matches(".tranh") || (L && L.matches(".tranh"))) && m ? m.canhMau : "");
   }
@@ -75,18 +79,15 @@
   function mark() {
     const now = here();
     document.querySelectorAll("#tabs .tab, #chips [data-tab]").forEach((t) => t.classList.toggle("now", !!now && t.dataset.tab === now.id));
-    $("bPrev").disabled = n === 0; $("bNext").disabled = n === last && !(single && side === "L");
-    $("bNext").querySelector("span").textContent = n ? "Trang sau" : "Mở sổ";
-    cPrev.disabled = $("bPrev").disabled; cNext.disabled = $("bNext").disabled;
+    cPrev.disabled = !con(-1); cNext.disabled = !con(1); mui();
   }
+  const con = (d) => (d < 0 ? n > 0 : n < last || single && side === "L");       // còn trang để lùi / tới không
   const nut = (ten, nhan, lam) => { const b = document.createElement("button"); b.type = "button"; b.className = "mui"; b.innerHTML = icon(ten); b.setAttribute("aria-label", nhan); b.onclick = () => lam(); return b; };
   const cPrev = nut("truoc", "Trang trước", () => prev()), cNext = nut("sau", "Trang sau", () => next());
-  { const o = document.createElement("option"); o.value = ""; o.textContent = "Cả cuốn"; $("sPlay").append(o); }
   muc.forEach((m) => {
-    const c = document.createElement("button"), o = document.createElement("option"), s = document.createElement("span");
+    const c = document.createElement("button"), s = document.createElement("span");
     c.type = "button"; c.dataset.tab = m.id; c.style.setProperty("--c", m.mau); c.innerHTML = icon(m.icon); c.setAttribute("aria-label", "Mở mục " + m.ten);
     s.textContent = m.ten; c.append(s); c.onclick = () => open(m); $("chips").append(c);
-    o.value = m.id; o.textContent = "Mục " + m.ten; $("sPlay").append(o);
   });
   $("chips").prepend(cPrev); $("chips").append(cNext);
 
@@ -112,7 +113,7 @@
     canh.doVat(n > 0, single); mark();
   }
   function fit() {
-    const vw = innerWidth, vh = innerHeight, sh = vh, sw = tall ? Math.min(vw, vh * 9 / 16) : vw;
+    const vw = innerWidth, vh = innerHeight, sh = vh, sw = vw;
     stage.style.width = Math.round(sw) + "px"; stage.style.height = sh + "px";
     single = sw < sh * .95;
     document.body.classList.toggle("single", single);
@@ -126,16 +127,16 @@
   // ---------------------------------------------------------------- lật
   function makeTurner(a, b, count) {                   // lật tờ a tới b - 1 như một xấp: mặt trước 2a, mặt sau 2b - 1
     const mk = (cls, w) => { const s = el("side " + cls), sh = el("shade"); s.style.width = w + "px"; return [s, sh]; };
-    turner.replaceChildren();
-    if (a === 0) {                                     // bìa cứng, không cong
+    const own = muc.filter((m) => m.leaf >= a && m.leaf < b);
+    turner.replaceChildren(); [faces[2 * a], faces[2 * b - 1]].forEach((f) => f.classList.contains("vao") && settle(f));
+    if (a === 0) {                                     // bìa cứng, không cong; các tờ phía sau đi theo bìa
       const st = el("strip"), [f, fs] = mk("rigid", W), [k, bs] = mk("back rigid", W), board = el("board left");
       st.style.width = W + "px";
-      f.append(faces[0].cloneNode(true), fs); k.append(board, faces[1].cloneNode(true), bs);
+      f.append(...own.map((m) => tab(m, false)), faces[0].cloneNode(true), fs); k.append(board, ...own.map((m) => tab(m, true)), faces[2 * b - 1].cloneNode(true), bs);
       st.append(f, k); turner.append(st);
       return [{ st, fs, bs }];
     }
-    const w = W / count, own = muc.filter((m) => m.leaf >= a && m.leaf < b), list = [];
-    [faces[2 * a], faces[2 * b - 1]].forEach((f) => f.classList.contains("vao") && settle(f));
+    const w = W / count, list = [];
     const paper = (face, left, x) => { const g = el("sheet"); g.style.left = x + "px"; g.append(...own.map((m) => tab(m, left)), face.cloneNode(true)); return g; };
     let parent = turner;
     for (let i = 0; i < count; i++) {
@@ -169,12 +170,12 @@
     R.opacity = clamp(z * 1.5) * .62; R.transform = `scaleX(${clamp(Math.max(x, 0) + z * .62, .02, 1).toFixed(3)})`;
     L.opacity = N > 1 || n > 1 ? clamp(z * 1.4) * (x < 0 ? .5 : 0) : 0; L.transform = `scaleX(${clamp(-x + .1, .02, 1).toFixed(3)})`;
   }
-  function begin(to) {                                 // chuẩn bị lật n -> to; bìa luôn lật riêng
+  function begin(to) {                                 // chuẩn bị lật n -> to, xa mấy cũng chỉ một lần lật
     to = clamp(to, 0, last);
     if (busy || to === n) return null;
-    const fwd = to > n, a = Math.min(n, to), b = a === 0 ? 1 : Math.max(n, to);
-    if (a === 0) { if (!fwd && n > 1) return null; to = fwd ? 1 : 0; }
+    const fwd = to > n, a = Math.min(n, to), b = Math.max(n, to);
     busy = true; document.body.classList.add("lat");
+    napAnh(to);
     const F = { to, fwd, a, b, list: makeTurner(a, b, b - a > 1 || document.body.classList.contains("nhe") ? 7 : DAI), early: false };
     if (a === 0) { band.classList.toggle("off", true); F.list[0].st.querySelector(".band").classList.add("off"); }
     pose(F.list, fwd ? 0 : 1);
@@ -197,7 +198,7 @@
   async function flipTo(to, ms) {
     const F = begin(to); if (!F) return false;
     const time = calm ? 1 : ms || (F.a === 0 ? 1650 : 1250), was = n;
-    n = F.to; side = F.fwd && n > 1 && F.b - F.a === 1 ? "L" : "R"; look(Math.max(700, time * .95)); n = was;
+    n = F.to; side = F.fwd && F.b - F.a === 1 ? "L" : "R"; look(Math.max(700, time * .95)); n = was;
     canh.tieng(F.a === 0 ? "bia" : "lat", time);
     if (F.a === 0 && F.fwd) await wait(260);
     await animate(F.fwd ? 0 : 1, F.fwd ? 1 : 0, time, (p, q) => {
@@ -206,61 +207,30 @@
     }, F.a === 0 || F.b - F.a > 1 ? inout : (t) => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
     finish(F, true); return true;
   }
-  async function go(to, alive = () => true) {          // tới một tờ bất kỳ: xa thì lật thành vài xấp cho nhanh
+  async function open(m) {                             // nhảy thẳng tới mục bằng một lần lật
     if (busy) return;
-    if (n === 0 && to > 0) await flipTo(1);
-    const goal = Math.max(1, to), steps = Math.min(4, Math.abs(goal - n)), from = n;
-    for (let i = 1; i <= steps && alive(); i++) await flipTo(Math.round(from + (goal - from) * i / steps), steps > 1 ? 480 : 1100);
-    if (to === 0 && alive()) await flipTo(0, 1400);
-  }
-  async function open(m, alive) {
-    if (busy) return;
-    if (n === 1 && m.leaf === 1) { side = "R"; look(); return; }
-    await go(m.leaf, alive); side = m.doi ? "L" : "R"; look(); arrive();
+    if (n === 1 && m.leaf === 1) { side = "R"; look(); arrive(); return; }
+    await flipTo(m.leaf); side = m.doi ? "L" : "R"; look(); arrive();
   }
   async function next() {
     if (busy) return false;
-    if (single && n > 1 && side === "L" && n <= last) { if (n === last) return false; side = "R"; look(950); await wait(620); arrive(); await wait(330); return true; }
+    if (single && n && side === "L") { side = "R"; look(950); await wait(620); arrive(); await wait(330); return true; }
     return flipTo(n + 1);
   }
   async function prev() {
     if (busy) return false;
-    if (single && n > 1 && side === "R") { side = "L"; look(950); arrive(); return true; }
+    if (single && n && side === "R") { side = "L"; look(950); arrive(); return true; }
     return flipTo(n - 1);
   }
 
-  // ---------------------------------------------------------------- tự lật
-  const seen = () => (n === 0 ? [] : single ? [faces[side === "L" ? 2 * n - 1 : 2 * n]] : [faces[2 * n - 1], faces[2 * n]]);
-  function dwell() {                                   // trang nhiều chữ dừng lâu hơn, trang đệm lướt nhanh
-    const s = seen(); if (s.every((f) => f.matches(".dem, .lot"))) return 700;
-    if (single && side === "R" && s[0].matches(".tranh")) return 1700;
-    const show = Math.max(...s.map((f) => (f.classList.contains("vao") ? (f.vaoXong || 0) * .8 : 0)));
-    return Math.max((SO.giayMoiTrang || 3) * 1000, show * 1000 + 700 + s.reduce((k, f) => k + f.textContent.length, 0) * 22);
-  }
-  async function play(id) {
-    if (busy || playing()) return;
-    const me = ++run, on = () => me === run, m = muc.find((x) => x.id === id), end = m ? m.end : faces.length - 2;
-    document.body.classList.add("playing"); canh.batNhac(true);
-    n = 0; side = "R"; band.classList.remove("off"); fresh(); rest(); look(0, 1.75);
-    await wait(500); look(2600); await wait(2900);
-    if (on()) await (m && m.leaf > 1 ? open(m, on) : next());
-    if (on()) await wait(dwell());
-    while (on() && (single && side === "L" ? 2 * n - 1 : 2 * n) < end && await next()) if (on()) await wait(dwell());
-    if (on()) await go(0, on);                         // gấp sổ lại
-    if (on()) await wait(1800);
-    if (on()) stop();
-  }
-  function stop() { run++; document.body.classList.remove("playing"); canh.batNhac(false); }
-  const playing = () => document.body.classList.contains("playing");
-
   // ---------------------------------------------------------------- tay và chuột
   const zoom = $("zoom"); let g = null;
-  stage.addEventListener("pointerdown", (e) => { if (playing() && CHAM) return void stop(); if (e.button || playing() || zoom.open) return; g = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, target: e.target, vx: 0, lx: e.clientX, lt: e.timeStamp }; });
+  stage.addEventListener("pointerdown", (e) => { if (e.button || zoom.open) return; g = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, target: e.target, vx: 0, lx: e.clientX, lt: e.timeStamp }; });
   stage.addEventListener("pointermove", (e) => {
     if (!g || g.id !== e.pointerId) return;
     const dx = e.clientX - g.x, dt = e.timeStamp - g.lt; if (dt > 8) { g.vx = .6 * (e.clientX - g.lx) / dt + .4 * g.vx; g.lx = e.clientX; g.lt = e.timeStamp; }
     if (!g.F && !g.swipe && Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(e.clientY - g.y)) {
-      const fwd = dx < 0, pan = single && n > 1 && (fwd ? side === "L" : side === "R");
+      const fwd = dx < 0, pan = single && n && (fwd ? side === "L" : side === "R");
       try { stage.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
       if (pan || busy) { g.swipe = true; return; }
       g.F = begin(n + (fwd ? 1 : -1)); if (!g.F) { g.swipe = true; return; }
@@ -272,7 +242,7 @@
     const s = g; if (!s) return; g = null; document.body.classList.remove("keo");
     if (s.F) {
       const v = s.F.fwd ? -s.vx : s.vx, ok = !cancel && (s.q > .38 && v > -.2 || v > .45 && s.q > .05), F = s.F, p = F.fwd ? s.q : 1 - s.q, goal = ok === F.fwd ? 1 : 0;
-      if (ok) { canh.tieng(F.a === 0 ? "bia" : "lat", 800); const was = n; n = F.to; side = F.fwd && n > 1 ? "L" : "R"; look(800); n = was; }
+      if (ok) { canh.tieng(F.a === 0 ? "bia" : "lat", 800); const was = n; n = F.to; side = F.fwd ? "L" : "R"; look(800); n = was; }
       await animate(p, goal, 260 + 620 * Math.abs(goal - p), (x) => pose(F.list, x), out);
       finish(F, ok); return;
     }
@@ -281,46 +251,58 @@
     if (s.swipe) return void (Math.abs(dx) > 34 && (dx < 0 ? next() : prev()));
     if (busy) return;
     const t = s.target.closest?.("[data-tab]"); if (t) return void open(muc.find((m) => m.id === t.dataset.tab));
+    const mep = e.pointerType === "mouse" ? oMep(e) : 0; if (mep) return void (mep < 0 ? prev() : next());
     const ph = n && s.target.closest?.("[data-zoom]"); if (ph) return enlarge(ph);
     const r = stage.getBoundingClientRect(); n && e.clientX < r.left + r.width / 2 ? prev() : next();
   }
+  // hơ chuột vào mép trái hoặc phải: hiện mũi tên lùi hoặc tới
+  let hoMep = 0, chuot = null;
+  function oMep(e) {
+    const r = stage.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+    if (Math.abs(x) > r.width / 2 || Math.abs(y) > W * .76) return 0;
+    const nua = n && !single ? W : W / 2, d = x < 0 ? -1 : 1;
+    return Math.abs(x) > nua - W * .13 && con(d) ? d : 0;
+  }
+  function mui() {
+    const d = chuot && !busy && !g && !zoom.open ? oMep(chuot) : 0; if (d === hoMep) return; hoMep = d;
+    $("muiT").classList.toggle("hien", d < 0); $("muiS").classList.toggle("hien", d > 0);
+  }
+  addEventListener("pointermove", (e) => { chuot = e.pointerType === "mouse" && !e.target.closest?.("#ui, [data-tab]") ? { clientX: e.clientX, clientY: e.clientY } : null; mui(); }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { chuot = null; mui(); });
   stage.addEventListener("pointerup", (e) => release(e, false));
   stage.addEventListener("pointercancel", (e) => release(e, true));
   stage.addEventListener("dragstart", (e) => e.preventDefault());
   $("tabs").addEventListener("keydown", (e) => { const t = e.target.closest("[data-tab]"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); open(muc.find((m) => m.id === t.dataset.tab)); } });
   function enlarge(ph) {                               // tấm ảnh bay lên khỏi trang giấy
     const im = ph.querySelector("img"), a = im.getBoundingClientRect(), mau = ph.dataset.thieu;
-    $("zImg").src = im.src; $("zImg").alt = im.alt; $("zText").textContent = ph.dataset.zoom || "";
-    $("zMau").hidden = mau == null; if (mau != null) $("zMau").textContent = mau ? `Đây là tranh mẫu. Bỏ ảnh của bạn vào ${mau} để thay.` : "Đây là tranh mẫu. Ghi tên ảnh của bạn trong kyniem.js để thay.";
+    $("zImg").src = im.src; if (im.dataset.to) { const to = new Image(); to.onload = () => { if (zoom.open && $("zCard").dataset.to === im.dataset.to) $("zImg").src = to.src; }; to.src = im.dataset.to; } $("zCard").dataset.to = im.dataset.to || ""; $("zImg").alt = im.alt; $("zText").textContent = ph.dataset.zoom || "";
+    $("zMau").hidden = mau == null; if (mau != null) $("zMau").textContent = window.KHO?.co ? "Đây là tranh mẫu. Bấm dấu + để dán ảnh của bạn vào mục này." : mau ? `Đây là tranh mẫu. Bỏ ảnh của bạn vào ${mau} để thay.` : "Đây là tranh mẫu. Ghi tên ảnh của bạn trong kyniem.js để thay.";
+    window.KHO?.phong(ph);
     zoom.showModal();
     const c = $("zCard"), b = $("zImg").getBoundingClientRect(), k = a.width / b.width;
     if (!calm) c.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${k}) rotate(-3deg)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.9,.25,1.05)" });
   }
   zoom.addEventListener("click", () => zoom.close());
   addEventListener("keydown", (e) => {
-    if (e.key === "Escape") return window.QUAY?.dung ? window.QUAY.dung() : stop();
-    if (playing() || zoom.open || e.target.matches("select")) return;
+    if (document.querySelector("dialog[open]") || e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.key === "ArrowRight") next(); else if (e.key === "ArrowLeft") prev();
     else if (muc[+e.key - 1]) open(muc[+e.key - 1]);   // phím 1, 2, 3... nhảy tới mục
   });
-  $("bNext").onclick = next; $("bPrev").onclick = prev; $("bPlay").onclick = () => play($("sPlay").value);
-  const frame = (v) => { tall = v; $("bFrame").setAttribute("aria-pressed", tall); fit(); };
-  $("bFrame").onclick = () => frame(!tall);
-  const hienTieng = (v) => { $("bSound").setAttribute("aria-pressed", v); $("cSound").setAttribute("aria-pressed", v); $("cSound").innerHTML = icon(v ? "loa" : "tatloa"); };
-  hienTieng(canh.batTieng());
-  $("bSound").onclick = $("cSound").onclick = () => hienTieng(canh.batTieng(!canh.batTieng()));
-  $("cPlay").innerHTML = icon("chay"); $("cPlay").onclick = () => play("");
   addEventListener("resize", () => { if (!g) fit(); });
   let idle; const wake = () => { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => n && !CHAM && document.body.classList.add("idle"), 3800); };
   ["pointermove", "pointerdown", "keydown", "focusin"].forEach((k) => addEventListener(k, wake, { passive: true }));
 
   // ---------------------------------------------------------------- bắt đầu
-  window.SOBOOK = { play, stop, playing, frame, stage, muc, get tall() { return tall; } };
+  function moiSua() {                                 // vừa thêm hay sửa trang nào thì mở lại đúng trang đó
+    const t = window.KHO?.toi, m = t && muc.find((x) => x.id === t[0]), i = t ? faces.findIndex((f) => t[1] && f.dataset.trang === t[1]) : -1;
+    return i > 0 ? { mat: i } : m;
+  }
   fresh(); fit();
-  const want = muc.find((m) => "#" + m.id === decodeURIComponent(location.hash));   // index.html#thu-cung mở thẳng mục đó
+  napAnh(); window.SO_MUC = () => here()?.id;
+  const dan = moiSua(), want = dan || muc.find((m) => "#" + m.id === decodeURIComponent(location.hash));   // index.html#thu-cung mở thẳng mục đó
   if (!calm && !want) look(0, 1.75);
   await canh.sanSang();
   document.body.classList.add("ready"); window.SO_MAT = faces; canh.taiTruoc();
-  if (want) { await wait(500); open(want); } else if (!calm) { await wait(450); if (!n && !busy) look(2600); }
+  if (dan?.mat) { await wait(400); await flipTo(Math.ceil(dan.mat / 2)); side = dan.mat % 2 ? "L" : "R"; look(); arrive(); } else if (want) { await wait(500); open(want); } else if (!calm) { await wait(450); if (!n && !busy) look(2600); }
   wake();
 })();

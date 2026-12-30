@@ -15,14 +15,28 @@ window.CANH = (() => {
     thuong: [205, [8, 95, -9], [8, 95, -9]], canhhoa: [62, [4, -108, 0], [-62, -106, 0]], tra: [66, [82, -106, 0], [58, -108, 0]],
     but: [104, [50, 98, 3], [-54, 86, -5]], bonghoa: [13, [96, 100, 0], [-98, 99, 30]],
   };
-  const props = {};
+  // cành và hoa rơi rải thêm cho đỡ trống, nằm dưới các đồ vật khác. Tên: [hình, lật gương, khi màn ngang, khi màn dọc]
+  const HOA = {
+    canhtren1: ["canhhoa2", 0, [104, [-66, -84, -7], [-126, -89, -4]], [84, [-6, -122, 0], [6, -118, 6]]],
+    canhtren2: ["canhhoa2", 1, [100, [158, -87, -4], [124, -91, -5]]],
+    canhtren3: ["canhhoa2", 0, [72, [58, -101, 9], [-24, -97, 7]]],
+    canhduoi: ["canhhoa", 0, [54, [-9, 86, 8], [-54, 98, 14]]],
+    hoa1: ["bonghoa", 0, [13, [-88, 4, 50], [-111, -28, 50]], [11, [2, 88, 40], [92, 84, 40]]],
+    hoa2: ["bonghoa", 0, [9, [-75, 14, 150], [-158, 22, 150]], [8, [27, -94, 100], [-6, -82, 100]]],
+    hoa3: ["bonghoa", 0, [11, [-20, -4, 200], [-112, 82, 200]]],
+    hoa4: ["bonghoa", 0, [12, [118, -34, 80], [150, -52, 80]]],
+    hoa5: ["bonghoa", 0, [9, [128, 44, 250], [113, 62, 250]]],
+    hoa6: ["bonghoa", 0, [10, [205, 8, 20], [158, 12, 20]]],
+  };
+  const props = {}, hinh = {}, guong = {};
   const files = [];
-  for (const k of Object.keys(NGANG)) {
-    const e = document.createElement("img"); e.src = `hinh/tien/ban/${k}.webp`; e.alt = ""; e.draggable = false; e.className = "vat"; props[k] = e; $("props").append(e); files.push(e);
+  for (const k in HOA) { const [f, g, a, b] = HOA[k]; hinh[k] = f; guong[k] = g; NGANG[k] = a; if (b) DOC[k] = b; }
+  for (const k of [...Object.keys(HOA), ...Object.keys(NGANG).filter((k) => !HOA[k])]) {
+    const e = document.createElement("img"); e.src = `hinh/tien/ban/${hinh[k] || k}.webp`; e.alt = ""; e.draggable = false; e.className = "vat"; props[k] = e; $("props").append(e); files.push(e);
   }
   function doVat(open, single) {
     const T = single ? DOC : NGANG;
-    for (const k in props) { const [w, a, b] = T[k], [x, y, r] = open ? b : a; props[k].style.width = w * W / 100 + "px"; props[k].style.transform = `translate(-50%, -50%) translate(${x * W / 100}px, ${y * W / 100}px) rotate(${r}deg)`; }
+    for (const k in props) { props[k].hidden = !T[k]; if (!T[k]) continue; const [w, a, b] = T[k], [x, y, r] = open ? b : a; props[k].style.width = w * W / 100 + "px"; props[k].style.transform = `translate(-50%, -50%) translate(${x * W / 100}px, ${y * W / 100}px) rotate(${r}deg)${guong[k] ? " scaleX(-1)" : ""}`; }
   }
 
   // ---------------------------------------------------------------- hạt bay: linh khí, đom đóm, cánh đào
@@ -66,9 +80,9 @@ window.CANH = (() => {
   addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; lastMove = performance.now() / 1000; }, { passive: true });
   addEventListener("deviceorientation", (e) => { if (e.gamma == null) return; tx = Math.max(-1, Math.min(1, e.gamma / 28)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 30)); lastMove = performance.now() / 1000; });
   function tick(ms) {
-    if (cham() && !window.LUON_DEP && nhip++ % 2) return void requestAnimationFrame(tick);
+    if (cham() && nhip++ % 2) return void requestAnimationFrame(tick);
     const t = ms / 1000, that = t - t0, dt = Math.min(.05, that); t0 = t;
-    if (!document.hidden && that < .5 && dem++ > 90 && !window.LUON_DEP) { tre += (that - tre) * .02; if (tre > (cham() ? .075 : .042) && !document.body.classList.contains("nhe")) { document.body.classList.add("nhe"); bits = []; } }   // máy yếu: tự tắt bớt hiệu ứng
+    if (!document.hidden && that < .5 && dem++ > 90) { tre += (that - tre) * .02; if (tre > (cham() ? .075 : .042) && !document.body.classList.contains("nhe")) { document.body.classList.add("nhe"); bits = []; } }   // máy yếu: tự tắt bớt hiệu ứng
     if (t - lastMove > 2.5) { tx = Math.sin(t * .42) * .75; ty = Math.sin(t * .31 + 1) * .5; }     // để yên thì tự đung đưa nhẹ
     const k = 1 - Math.exp(-dt * 3.2); mx += (tx - mx) * k; my += (ty - my) * k;
     const u = W / 100;
@@ -83,7 +97,7 @@ window.CANH = (() => {
   if (SO.bongLa === false) $("bong").hidden = true;
 
   // ---------------------------------------------------------------- âm thanh tạo bằng code, không cần file
-  let on = SO.tieng !== false, ac = null, master = null, noise = null;
+  const on = SO.tieng !== false; let ac = null, master = null, noise = null;
   function audio() {
     if (!ac) {
       ac = new AudioContext(); master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
@@ -111,10 +125,6 @@ window.CANH = (() => {
   }
   const mo = () => { if (on) try { audio(); } catch { /* bỏ qua */ } };      // iPhone chỉ cho mở tiếng ngay trong cú chạm đầu tiên
   addEventListener("pointerup", mo, { once: true });
-  const batTieng = (v) => { if (v !== undefined) on = v; if (nhac) nhac.muted = !on; return on; };
-  let nhac = null; if (SO.nhac) { nhac = new Audio(SO.nhac); nhac.loop = true; nhac.volume = .55; }
-  function batNhac(v) { if (!nhac) return; if (v) { nhac.currentTime = 0; nhac.play().catch(() => {}); } else nhac.pause(); }
-  const luong = () => { try { audio(); const d = ac.createMediaStreamDestination(); master.connect(d); return d.stream; } catch { return null; } };   // cho phần quay video
 
   const sanSang = () => Promise.race([Promise.all([...files.map((e) => e.decode().catch(() => {})), new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = "hinh/tien/ban/ngoc.webp"; })]), new Promise((r) => setTimeout(r, 4000))]);
   const taiTruoc = () => {                             // nạp sẵn tranh và sticker để lật trang không khựng
@@ -122,5 +132,5 @@ window.CANH = (() => {
     const q = [...fs], keep = (window.SO_ANH = []); const go = () => { const s = q.shift(); if (!s) return; const i = new Image(); keep.push(i); i.onload = i.onerror = go; i.src = s; }; go(); if (!cham()) { go(); go(); }
   };
   if (calm) requestAnimationFrame((t) => { t0 = t / 1000; }); else requestAnimationFrame(tick);
-  return { doVat, khongKhi, lop, co, tieng, batTieng, batNhac, luong, sanSang, taiTruoc };
+  return { doVat, khongKhi, lop, co, tieng, sanSang, taiTruoc };
 })();

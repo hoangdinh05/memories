@@ -11,8 +11,6 @@ window.SO = {
   hieuUng: true,                   // ảnh rơi xuống trang, băng keo dán, chữ viết dần
   bongLa: true,                    // bóng cành đào đung đưa
   tieng: true,                     // tiếng lật giấy, dán ảnh
-  nhac: "",                        // nhạc nền: bỏ file vào cạnh index.html rồi ghi tên, ví dụ "nhac.mp3"
-  giayMoiTrang: 3,                 // khi tự lật: dừng mỗi trang ít nhất bao nhiêu giây
 
   // MỖI MỤC LÀ MỘT DẤU TRANG. Thêm, bớt, đổi thứ tự thoải mái (đẹp nhất là 3 đến 6 mục).
   // icon: nguoi, nha, banbe, chan, nui, tim, sao, maybay, doan, sach, nhac, mayanh
@@ -24,8 +22,9 @@ window.SO = {
   //         ["anh/...", "anh/..."]         hai ảnh chồng góc, ba ảnh trở lên thành cuộn phim
   //   ngay, noi, loi : ngày, địa điểm (in lên tấm vé), lời viết. Bỏ trống mục nào cũng được. Xuống dòng bằng \n
   //   kieu: "tran"  ảnh tràn cả trang      kieu: "chu"  ảnh nhỏ kẹp trên giấy vở, nhiều chữ
+  //   diu : true thì ảnh bớt rực một chút, dành cho ảnh nhiều màu neon, hồng, vàng chói. Bấm phóng to vẫn thấy màu thật
   //   dan : sticker muốn dán, ví dụ "meo" hoặc ["cafe", "tem"]. Không ghi thì tự chọn, "khong" là không dán.
-  //         but (Thiên Nguyên Bút), thuong (thương rồng), tra (ấm trà), anhdao, hac, thap, denlong, may (mây),
+  //         but (Thiên Nguyên Bút), thuong (thương rồng), rong (rồng), phuong (phượng hoàng), tra (ấm trà), anhdao, hac, thap, denlong, may (mây),
   //         cafe, mayanh, tainghe, cassette, nha, pho, non, banhchung, trasua, leu, guitar, maybay,
   //         meo, cho, chan, ca, nui, hoasu, thuyen, bando, tem (tem thư), dau (dấu bưu điện)
   muc: [
@@ -39,8 +38,10 @@ window.SO = {
         loi: "Vài tấm ảnh, vài dòng ngắn,\nđể sau này còn nhớ.",
       },
       trang: [
-        { anh: "anh/ban-than/1.jpg", ngay: "tháng 1, 2026", noi: "góc bàn quen", loi: "Viết vài dòng về mình hôm đó." },
-        { anh: "anh/ban-than/2.jpg", kieu: "chu", ngay: "tháng 2, 2026", loi: "Trang này dành cho chuyện dài hơn một chút. Ảnh nhỏ lại, chữ nhiều lên, kể được cả buổi tối hôm đó đang nghĩ gì, nghe bài nào, vì sao vẫn chưa chịu đi ngủ." },
+        { anh: "anh/ban-than/1.jpg", ngay: "tháng 10, 2025", noi: "tên nơi đó", loi: "Viết vài dòng về mình hôm đó." },
+        { anh: "anh/ban-than/2.jpg", kieu: "chu", ngay: "ghi ngày ở đây", loi: "Trang này dành cho chuyện dài hơn một chút. Ảnh nhỏ lại, chữ nhiều lên, kể được cả buổi tối hôm đó đang nghĩ gì, nghe bài nào, vì sao vẫn chưa chịu đi ngủ." },
+        { anh: ["anh/ban-than/3.jpg", "anh/ban-than/4.jpg"], diu: true, ngay: "ghi ngày ở đây", loi: "Hai tấm này chụp hôm nào nhỉ?" },
+        { anh: "anh/ban-than/5.jpg", ngay: "ghi ngày ở đây", loi: "Viết vài dòng về tối hôm đó." },
       ],
     },
     {
@@ -69,7 +70,7 @@ window.SO = {
     {
       id: "phong-canh", ten: "Phong cảnh", icon: "nui", mau: "#7cc9d6", canh: "vanhai", moTa: "Những chỗ đã đứng lại lâu hơn dự định.",
       trang: [
-        { anh: "anh/phong-canh/1.jpg", kieu: "tran", ngay: "tháng 10, 2026", noi: "tên nơi đó", loi: "Không cần nói gì thêm." },
+        { anh: "anh/phong-canh/1.jpg", kieu: "tran", ngay: "tháng 5, 2025", noi: "tên nơi đó", loi: "Không cần nói gì thêm." },
         { anh: "anh/phong-canh/2.jpg", ngay: "tháng 11, 2026", noi: "tên nơi đó", loi: "Trời lạnh, đi sớm,\nđáng dậy." },
       ],
     },

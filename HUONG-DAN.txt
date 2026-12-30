@@ -2,9 +2,20 @@ CHẠY: giải nén, mở index.html bằng Chrome hoặc Edge trên máy tính.
 
 ĐÃ DÙNG BẢN TRƯỚC
 Chép thư mục "anh" và file kyniem.js cũ sang đây là chạy được luôn.
-Muốn đổi màu bìa, nhạc nền hay sticker thì xem thêm các dòng mới trong kyniem.js của bản này.
+Muốn đổi màu bìa hay sticker thì xem thêm các dòng mới trong kyniem.js của bản này.
 
-THÊM ẢNH
+SỔ TRÊN MẠNG (VERCEL)
+Mở sổ, nhập mật khẩu, bấm dấu + để thêm ảnh từ điện thoại hoặc máy tính. Không cần sửa file nào.
+Bấm vào ảnh để phóng to, bên dưới có nút Sửa trang này và Xóa trang này. Xóa là mất hẳn, nên giữ ảnh gốc trong máy.
+Mục nào chưa có ảnh trong kho thì hiện trang mẫu trong kyniem.js.
+Cài lần đầu trên Vercel, dự án niar-memories:
+1. Vào tab Storage của dự án, tạo kho Blob, chọn Private, nối với dự án niar-memories.
+2. Settings > Environment Variables, thêm MAT_KHAU, giá trị là mật khẩu của bạn, ít nhất 8 ký tự.
+3. Deployments > bản mới nhất > Redeploy.
+Đổi MAT_KHAU rồi Redeploy thì mọi máy phải nhập lại mật khẩu.
+Ảnh trong thư mục "anh" không được đưa lên GitHub, chỉ dùng khi mở sổ trên máy này.
+
+THÊM ẢNH KHI MỞ SỔ TRÊN MÁY
 1. Bỏ ảnh vào đúng thư mục: anh/ban-than, anh/gia-dinh, anh/ban-be, anh/thu-cung, anh/phong-canh.
 2. Mở kyniem.js bằng Notepad hoặc VS Code. Mỗi dòng trong "trang" là một trang giấy.
 3. Lưu lại rồi F5. Tên file phải đúng cả đuôi .jpg, .png.
@@ -12,8 +23,7 @@ THÊM ẢNH
 Trang chưa có ảnh sẽ dùng tranh mẫu. Bấm vào tranh để xem cần bỏ file nào vào đâu.
 
 TRÊN ĐIỆN THOẠI
-Vuốt để lật trang. Hàng nút dưới cùng để lùi, tới và nhảy mục. Góc trên có nút tiếng và tự lật.
-Đang tự lật mà muốn dừng thì chạm vào màn hình.
+Vuốt để lật trang. Hàng nút dưới cùng để lùi, tới và nhảy mục.
 
 GIAO DIỆN TU TIÊN
 Hình mới nằm trong hinh/tien. Tranh mở mục: canh: "sonmon", "kiemdao", "linhthu" hoặc "vanhai".
@@ -25,16 +35,12 @@ hai ảnh chồng góc              anh: ["a.jpg", "b.jpg"]
 cuộn phim, 3 đến 4 ảnh         anh: ["a.jpg", "b.jpg", "c.jpg"]
 ảnh tràn trang                 kieu: "tran"
 ảnh nhỏ kẹp trên giấy vở       kieu: "chu"
-chọn sticker                   dan: ["but", "thuong"]
+ảnh màu rực, muốn dịu bớt      diu: true
+chọn sticker                   dan: ["but", "thuong", "rong", "phuong"]
 
 XEM
-Kéo mép giấy để lật bằng tay, hoặc bấm vào trang, hoặc phím mũi tên.
-Bấm dấu trang (hoặc phím 1 đến 5) để nhảy mục. Bấm ảnh để phóng to.
+Đưa chuột sát mép trái hoặc phải của sổ, mũi tên hiện ra thì bấm để lùi hoặc sang trang.
+Cũng có thể kéo mép giấy, bấm vào trang, hoặc dùng phím mũi tên.
+Bấm dấu trang (hoặc phím 1 đến 5) để nhảy mục, xa mấy cũng chỉ lật một lần. Bấm ảnh để phóng to.
 Mở thẳng một mục: index.html#thu-cung
-
-QUAY VIDEO
-1. Bấm F11 để toàn màn hình cho nét.
-2. Bấm "Khung dọc 9:16" nếu đăng Reels, TikTok, story.
-3. Chọn mục muốn quay, bấm "Quay video", rồi chọn Chia sẻ thẻ này khi trình duyệt hỏi.
-4. Để yên tới khi sổ gấp lại. Video tự lưu vào thư mục Tải xuống. Bấm Esc nếu muốn hủy.
-Đừng chuyển sang thẻ khác trong lúc quay.
+Muốn sổ không phát tiếng lật giấy thì ghi tieng: false trong kyniem.js.

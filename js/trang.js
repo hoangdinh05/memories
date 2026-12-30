@@ -6,9 +6,9 @@ window.dungTrang = async (SO) => {
   const TIEN = /^(sonmon|kiemdao|linhthu|vanhai)/;            // bộ tranh tu tiên; màn nhỏ dùng bản nhẹ
   const NHO = Math.min(screen.width, screen.height) < 700, canhUrl = (f) => url(TIEN.test(f) ? `tien/canh${NHO ? "-nho" : ""}/${f}` : "canh/" + f);
   const MAU = {                                        // tranh mẫu và sticker hợp với từng cảnh
-    phong: { anh: ["tien/ban-than-1", "tien/ban-than-3", "tien/ban-than-2"], dan: ["but", "tra", "anhdao", "thuong"] },
+    phong: { anh: ["tien/ban-than-1", "tien/ban-than-3", "tien/ban-than-2"], dan: ["anhdao", "tra", "hac", "may"] },
     sonmon: { anh: ["tien/gia-dinh-1", "tien/gia-dinh-2", "tien/gia-dinh-3", "tien/gia-dinh-4"], dan: ["denlong", "thap", "tra", "anhdao"] },
-    kiemdao: { anh: ["tien/ban-be-1", "tien/ban-be-2", "tien/ban-be-3", "tien/ban-be-4", "tien/ban-be-5", "tien/ban-be-6"], dan: ["thuong", "but", "tra", "hac"] },
+    kiemdao: { anh: ["tien/ban-be-1", "tien/ban-be-2", "tien/ban-be-3", "tien/ban-be-4", "tien/ban-be-5", "tien/ban-be-6"], dan: ["anhdao", "tra", "hac", "may"] },
     linhthu: { anh: ["tien/thu-cung-1", "tien/thu-cung-2", "tien/thu-cung-4", "tien/thu-cung-3"], dan: ["anhdao", "chan", "meo", "cho"] },
     vanhai: { anh: ["tien/phong-canh-1", "tien/phong-canh-2", "tien/phong-canh-3", "tien/phong-canh-4"], dan: ["hac", "may", "thap", "anhdao"] },
     pho: { anh: ["gia-dinh-1", "gia-dinh-2", "gia-dinh-3", "gia-dinh-4"], dan: ["nha", "pho", "non", "banhchung"] },
@@ -35,7 +35,8 @@ window.dungTrang = async (SO) => {
   const art = (file, cls = "") => { const e = el("art " + cls); e.style.backgroundImage = url(file); return e; };
 
   // ---------------------------------------------------------------- ảnh
-  const load = (src, m, spare) => new Promise((ok) => {
+  const TRONG = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+  const load = (src, m, spare) => src?.ratio ? Promise.resolve({ ...src, thieu: null, cho: true }) : new Promise((ok) => {      // ảnh trong kho đã biết tỉ lệ nên không cần chờ tải
     const img = new Image(); let mau = !src;
     const done = () => ok({ src: img.src, ratio: img.naturalWidth / img.naturalHeight || 4 / 3, thieu: mau ? src || "" : null, keep: img });
     const swap = () => { mau = true; img.onerror = done; const ds = MAU[m.canhMau].anh; img.src = mauUrl(spare || ds[m.dem++ % ds.length]); };
@@ -44,7 +45,7 @@ window.dungTrang = async (SO) => {
   });
   function photo(im, cap) {
     const i = document.createElement("img");
-    i.decoding = "sync"; i.draggable = false; i.src = im.src; i.alt = cap || "Ảnh kỷ niệm";
+    i.decoding = "sync"; i.draggable = false; i.src = im.cho ? TRONG : im.src; if (im.cho) i.dataset.cho = im.src; if (im.to) i.dataset.to = im.to; i.alt = cap || "Ảnh kỷ niệm";
     return i;
   }
   function print(im, w, cap, style = "") {              // tấm ảnh in, w là bề ngang phần ảnh
@@ -77,10 +78,10 @@ window.dungTrang = async (SO) => {
   const writeFit = (text, width, maxH, size, min, o) => { let r; for (let s = size; s >= min; s -= .3) { r = write(text, width, s, o); if (r.h <= maxH) break; } return r; };
 
   // ---------------------------------------------------------------- món trang trí
-  const tape = (k) => art("tien/giay/keo-" + ((k % 8) + 1), "keo");
+  const KEO = [1, 2, 3, 6, 7], tape = (k) => art("tien/giay/keo-" + KEO[k % 5], "keo");      // chỉ dùng băng keo tông ngọc và vàng
   const scrap = (k) => art((k === "truc" ? "tien/giay/" : "giay/") + k, "manh");
   const leaf = (k) => art("tien/giay/la-" + ((k % 4) + 1), "la");
-  const NHAN_TIEN = ["but", "thuong", "denlong", "hac", "thap", "may", "anhdao", "tra"];
+  const NHAN_TIEN = ["but", "thuong", "denlong", "hac", "thap", "may", "anhdao", "tra", "rong", "phuong"];
   const sticker = (n) => art((NHAN_TIEN.includes(n) ? "tien/nhan/" : "nhan/") + n, "nhan");
   const stamp = (m) => art((/^(phong|sonmon|kiemdao|linhthu|vanhai)$/.test(m.canhMau) ? "tien/" : "") + "giay/tem-" + m.canhMau, "tem");
   function ticket(noi) { const e = art("tien/giay/ve", "ve"), s = document.createElement("span"); s.textContent = noi; if (noi.length > 13) s.style.fontSize = u(Math.max(2.9, 4.9 * 13 / noi.length)); e.append(s); return e; }
@@ -104,7 +105,8 @@ window.dungTrang = async (SO) => {
 
   // ---------------------------------------------------------------- trang kỷ niệm
   function memory(pg, ims, m, i, right) {
-    const p = el("page nho giay-" + (m.no + i) % 3), cap = pg.loi || pg.ngay || "", k = m.no * 3 + i;
+    const p = el("page nho giay-" + (m.no + i) % 3 + (pg.diu ? " diu" : "")), cap = pg.loi || pg.ngay || "", k = m.no * 3 + i;
+    if (pg.id) p.dataset.trang = pg.id;
     const X = (x, w) => (right ? x : 100 - x - w), R = (r) => (right ? r : -r);   // vẽ cho trang phải (gáy bên trái), trang trái thì lật gương
     const kind = pg.kieu || (ims.length > 2 ? "phim" : ims.length > 1 ? "doi" : "don");
     const dan = pick(pg, m, i, kind === "tran" ? 1 : 2), day = pg.ngay ? write(pg.ngay, 60, 4.7, { cls: "ngay", t: .75 }) : null;
@@ -144,7 +146,7 @@ window.dungTrang = async (SO) => {
 
     if (kind === "chu") {
       const big = print(ims[0], fit(ims[0], 48, 40), cap, ""), top = 11;
-      const ny = top + big.h - 9, nh = H - ny - 3, t = writeFit(pg.loi || "", 66, nh - 22, 6, 4.4, { lh: 1, t: .95 });
+      const ny = top + big.h - 4.5, nh = H - ny - 3, t = writeFit(pg.loi || "", 66, nh - 22, 6, 4.4, { lh: 1, t: .95 });
       put(p, scrap("kraft"), X(48, 48), 4, 48, 40, R(5), "truot", .05);
       const n = put(p, scrap("vo"), X(5, 91), ny, 91, 95, R(-1.4), "tha", .2);
       t.e.style.lineHeight = u(8.38); put(n, t.e, 13, 9.2, 72, null, 0);
@@ -220,10 +222,10 @@ window.dungTrang = async (SO) => {
     const n = el("tenminh", h.ten || m.ten); n.style.fontSize = u(Math.min(19, 100 / Math.max(5, (h.ten || m.ten).length))); put(p, n, 57, 44, 40, null, -5, "noi", .6);
     const bh = 19 + rows.length * 11, g = put(p, scrap("grid"), 7, 66, 86, bh, 1.4, "tha", .45);
     rows.forEach(([k, v], i) => { const r = el("dong"), a1 = el("k", k), b = el("v", v); r.append(a1, b); put(g, r, 9, 9 + i * 11, 68, 9.6, 0, "viet", 0); r.style.setProperty("--t", (.8 + i * .22) + "s"); r.classList.add("ln"); });
-    put(p, tape(2), 38, 63, 25, 7.8, -3, "dan", .8);
+    put(p, tape(2), 38, 63.4, 25, 7.8, -3, "dan", .8);
     const y = 66 + bh + 5;
     if (h.loi) { const t = writeFit(h.loi, 70, H - y - 6, 6, 4.4, { t: 1.4 }); put(p, t.e, 9, y, 74, null, 0); }
-    put(p, sticker("but"), 71, H - 34, 30, 30, 6, "dap", 1.25); put(p, sticker("thuong"), 71, 58, 28, 28, 4, "dap", 1.1);
+    put(p, sticker("anhdao"), 70, H - 32, 26, 26, 6, "dap", 1.25); put(p, sticker("hac"), 73, 68, 22, 22, 4, "dap", 1.1);
     return p;
   }
   const filler = (m) => { const p = el("page hoavan dem"); put(p, stamp(m), 31, 44, 38, 47, -5); return p; };
@@ -236,16 +238,6 @@ window.dungTrang = async (SO) => {
     c.append(el("vai"), el("lom"), el("nhu"), t, el("gay"), el("band"));
     return c;
   }
-  function contents(p, muc) {
-    const card = put(p, el("the"), 13, 24, 74, 28 + muc.length * 13, -1.2);
-    card.append(el("tieude", "Trong sổ này"));
-    for (const m of muc) {
-      const r = el("hang"), i = el("ic-tron"), s = document.createElement("span"), c = document.createElement("small");
-      r.dataset.tab = m.id; r.style.setProperty("--c", m.mau); i.innerHTML = icon(m.icon);
-      s.textContent = m.ten; c.textContent = m.trang.length + " trang"; r.append(i, s, el("cham"), c); card.append(r);
-    }
-    put(p, tape(5), 37, 20.5, 27, 8.2, 2); put(p, sticker("anhdao"), 71, 24 + 28 + muc.length * 13 - 14, 24, 24, 12);
-  }
 
   // ---------------------------------------------------------------- ghép thành sổ. Mặt 0 là bìa, số lẻ bên trái, số chẵn bên phải
   await Promise.all(["Mynerve", "Pattaya"].map((f) => document.fonts.load(`20px ${f}`, "ăâđêôơưạếộữ abc").catch(() => {})));
@@ -255,7 +247,7 @@ window.dungTrang = async (SO) => {
     c.canhMau = MAU[c.canh] ? c.canh : c.hoSo ? "phong" : ["vanhai", "sonmon", "kiemdao", "linhthu"][no % 4];
     return c;
   });
-  const faces = [cover(), el("page lot")], add = (e, m) => { if (m) e.style.setProperty("--c", m.mau); faces.push(e); };
+  const faces = [cover(), el("page lot rong")], add = (e, m) => { if (m) e.style.setProperty("--c", m.mau); faces.push(e); };
   for (const m of muc) {
     const loads = m.trang.map((pg) => [].concat(pg.anh || "")), ims = [], avatar = m.hoSo && await load(m.hoSo.anh, m, "tien/ban-than-0");
     for (const l of loads) ims.push(await Promise.all(l.map((s) => load(s, m))));
@@ -267,10 +259,9 @@ window.dungTrang = async (SO) => {
     m.trang.forEach((pg, i) => add(memory(pg, ims[i], m, i, faces.length % 2 === 0), m));
     m.end = faces.length - 1;
   }
-  contents(faces[1], muc);
   if (faces.length % 2 === 0) { const m = muc[muc.length - 1]; add(m ? filler(m) : el("page nho"), m); }
   { const p = el("page nho giay-0"); put(p, leaf(3), 24, 18, 52, 52, 4, "truot", .1); const t = write(SO.loiKet || "", 70, 7, { cls: "giua", t: .6 }); put(p, t.e, 15, 78, 70, null, 0); faces.push(p); }
-  faces.push(el("page lot"));
+  faces.push(el("page lot phuong"));
   faces.forEach((f, i) => { if (i) f.classList.add(i % 2 ? "l" : "r"); });
   return { faces, muc };
 };

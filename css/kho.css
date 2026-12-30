@@ -1,0 +1,39 @@
+/* Trang mật khẩu, nút thêm ảnh và bảng thêm ảnh (chỉ có khi sổ chạy trên mạng) */
+.the { box-sizing: border-box; color: #17343a; background: url("../hinh/giay/nen.webp") 0 0 / 260px, #f8f7ec; border-radius: 6px; box-shadow: 0 0 0 1px #c9a35a, 0 0 0 7px #1f6f63, 0 0 0 8px #c9a35a, 0 24px 60px rgb(0 0 0 / .45); font: 19px/1.4 "Mynerve", cursive; }
+.the h1, .the h2 { margin: 0; font: 700 34px/1.2 "Charm", "Pattaya", cursive; color: #14705f; }
+.the button, .the input, .the select, .the textarea { font: inherit; color: inherit; }
+.the button { cursor: pointer; } .the button:disabled { opacity: .5; cursor: default; }
+.the input:not([type=checkbox]):not([type=file]), .the textarea, .the select { box-sizing: border-box; width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid #9dbcb0; border-radius: 8px; background: #fffef8; -webkit-user-select: text; user-select: text; }
+.the :focus-visible { outline: 3px solid #3fb79a; outline-offset: 2px; }
+.the .chinh { min-height: 50px; padding: 8px 24px; border: 0; border-radius: 25px; background: linear-gradient(120deg, #1a8370, #0f5a50); color: #fff6dc; font-size: 21px; box-shadow: inset 0 0 0 1px rgb(255 227 163 / .6), 0 4px 12px rgb(8 40 40 / .3); }
+
+body.vao { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 35%, #23806f, #0b3d42 75%); }
+.vao .the { position: relative; width: min(360px, calc(100vw - 48px)); padding: 34px 28px 24px; display: grid; gap: 14px; text-align: center; }
+.vao p { margin: 0; } .vao #bao { min-height: 27px; color: #a8301f; } .vao .hoa { position: absolute; left: -40px; top: -30px; width: min(560px, 105vw); }
+.vao .khoa input, .vao .khoa button { display: none; }
+
+#them { position: fixed; z-index: 30; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff3d6; background: radial-gradient(circle at 32% 26%, #2fa58c, #0f5a50 70%); box-shadow: inset 0 0 0 1.5px rgb(255 227 163 / .75), 0 6px 18px rgb(0 0 0 / .4); transition: opacity .3s, transform .2s; }
+#them::before, #them::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 3px; margin: -1.5px -11px; border-radius: 2px; background: currentColor; } #them::after { transform: rotate(90deg); }
+#them:hover { transform: scale(1.07); } #them:focus-visible { outline: 3px solid #ffe3a3; outline-offset: 3px; } .idle #them { opacity: .7; } body:not(.ready) #them { display: none; }
+@media (orientation: portrait) { .cham #them, .single #them { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px); right: 14px; width: 52px; height: 52px; } }
+@media (orientation: landscape) { .cham #them { right: auto; left: max(14px, env(safe-area-inset-left)); bottom: 12px; width: 48px; height: 48px; } }
+
+#bang { margin: auto; padding: 0; border: 0; width: min(520px, calc(100vw - 34px)); max-height: calc(100dvh - 34px); overflow: visible; background: none; }
+#bang::backdrop { background: rgb(4 24 28 / .78); }
+#bang form { display: flex; flex-direction: column; max-height: calc(100dvh - 34px); }
+#bang header, #bang footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 10px; } #bang footer { padding: 12px 20px 16px; border-top: 1px solid #d8d9c6; }
+#bang .giua { overflow-y: auto; overscroll-behavior: contain; padding: 6px 20px 16px; display: grid; gap: 14px; }
+#bang .dong { all: unset; box-sizing: border-box; width: 44px; height: 44px; text-align: center; font-size: 30px; line-height: 42px; cursor: pointer; border-radius: 50%; } #bang .dong:hover { background: #e3eadb; }
+#bang label > span, #bang legend { display: block; margin-bottom: 4px; color: #14705f; } #bang fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+#bang textarea { min-height: 84px; resize: vertical; } #bang .doi { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#bang .chon { display: block; padding: 20px 12px; text-align: center; border: 2px dashed #6fae9b; border-radius: 10px; background: #eef5ea; color: #14705f; cursor: pointer; } #bang .chon.keo { background: #d5ebdf; } #bang .chon:focus-within { outline: 3px solid #3fb79a; outline-offset: 2px; }
+#bang input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#bang .xem { display: flex; flex-wrap: wrap; gap: 10px; } #bang .xem:empty { display: none; } #bang .xem div { position: relative; } #bang .xem img { display: block; height: 84px; max-width: 150px; object-fit: cover; border: 3px solid #fffdf7; box-shadow: 0 0 0 1px #c9a35a, 0 3px 8px rgb(8 40 40 / .3); }
+#bang .xem button { position: absolute; right: -9px; top: -9px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: #17343a; color: #fff; font: 19px/28px sans-serif; }
+#bang .muc { display: flex; flex-wrap: wrap; gap: 8px; } #bang .muc label { cursor: pointer; } #bang .muc input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; } #bang .muc span { display: block; margin: 0; padding: 7px 14px; border-radius: 20px; background: #e6ebdc; color: #17343a; } #bang .muc input:checked + span { background: #14705f; color: #fff6dc; } #bang .muc input:focus-visible + span { outline: 3px solid #3fb79a; outline-offset: 2px; }
+#bang .tich { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; } #bang .tich input { width: 22px; height: 22px; accent-color: #14705f; } #bang .tich span { margin: 0; color: inherit; }
+#bang summary { cursor: pointer; color: #14705f; min-height: 36px; } #bang details[open] { display: grid; gap: 8px; } #bang [hidden] { display: none !important; }
+#bang .tin { flex: 1; margin: 0; line-height: 1.25; } #bang .tin.loi { color: #a8301f; }
+
+#zNut { display: flex; justify-content: center; gap: 12px; margin-top: 14px; } #zNut[hidden] { display: none; }
+#zNut button { min-height: 44px; padding: 6px 20px; border: 0; border-radius: 22px; cursor: pointer; font: 19px/1.2 "Mynerve", cursive; background: #f8f7ec; color: #14705f; } #zNut .xoa { color: #a8301f; } #zNut .chac { background: #a8301f; color: #fff; }

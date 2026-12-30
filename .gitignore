@@ -1,0 +1,9 @@
+# Ảnh riêng không đưa lên GitHub, chỉ giữ thư mục trống
+anh/*/*
+!anh/*/bo-anh-vao-day.txt
+*.heic
+*.HEIC
+
+node_modules/
+.vercel/
+.env*
